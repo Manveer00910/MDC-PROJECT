@@ -153,7 +153,7 @@ body[data-theme="dark"] .footer{color:#8ca8bc}
 <section id="overview" class="page active">
   <div class="hero">
     <div class="hero-card"><span class="tag">⚠ DEMONSTRATION DASHBOARD</span><h2>See the risk early.<br><span style="color:var(--cyan)">Protect communities.</span></h2><p>Combine rainfall, stream conditions and terrain indicators to demonstrate how an AI-assisted early-warning workflow could support local decision-making.</p><div class="hero-actions"><button class="btn" onclick="showPage('predict')">Run a risk assessment ↗</button><button class="btn secondary" onclick="showPage('about')">How it works</button></div></div>
-    <div class="hero-card risk-card"><div class="risk-head">AI DEMO OUTPUT <span class="risk-pill" id="overviewPill">NOT A WARNING</span></div><div><div class="risk-value" id="overviewRisk" style="font-size:26px">Not calculated</div><div class="risk-caption" id="overviewCaption">No live flood-risk warning is issued by this prototype.</div></div><div><div class="risk-meter"><span id="overviewMeter"></span></div><div class="meter-labels"><span>LOW</span><span>MODERATE</span><span>HIGH</span><span>CRITICAL</span></div></div></div>
+    <div class="hero-card risk-card"><div class="risk-head">REGIONAL RAINFALL SCREENING <span class="risk-pill" id="overviewPill">NOT A WARNING</span></div><div><div class="risk-value" id="overviewRisk" style="font-size:26px">Not calculated</div><div class="risk-caption" id="overviewCaption">No live flood-risk warning is issued by this prototype.</div></div><div><div class="risk-meter"><span id="overviewMeter"></span></div><div class="meter-labels"><span>NO TRIGGER</span><span>WATCH</span><span>ELEVATED</span><span>UNAVAILABLE</span></div></div></div>
   </div>
   <div class="metrics">
     <div class="metric"><div class="metric-label">Current precipitation · model</div><div class="metric-val"><span id="rainMetric">—</span> <small style="font-size:12px;color:var(--muted)">mm</small></div><div class="metric-foot" id="rainFoot">Waiting for weather API</div></div>
@@ -177,8 +177,8 @@ body[data-theme="dark"] .footer{color:#8ca8bc}
     <form id="predictForm"><div class="form-grid">
       <div class="field"><label for="rain">Rainfall in last hour (mm)</label><input id="rain" type="number" min="0" max="500" value="0" required></div>
       <div class="field"><label for="water">Stream water level (m)</label><input id="water" type="number" min="0" max="20" step=".1" value="0" required></div>
-      <div class="field"><label for="slope">Terrain slope</label><select id="slope"><option value="1">Gentle</option><option value="2">Moderate</option><option value="3" selected>Steep</option></select></div>
-      <div class="field"><label for="soil">Ground saturation</label><select id="soil"><option value="1">Low</option><option value="2">Medium</option><option value="3" selected>High</option></select></div>
+      <div class="field"><label for="slope">Terrain slope</label><select id="slope"><option value="gentle">Gentle</option><option value="medium">Moderate</option><option value="steep" selected>Steep</option></select></div>
+      <div class="field"><label for="soil">Ground saturation</label><select id="soil"><option value="low">Low</option><option value="medium">Medium</option><option value="high" selected>High</option></select></div>
       <div class="field form-full"><label for="region">Example monitoring region</label><select id="region"><option>Hilly catchment (demo)</option><option>Jammu & Kashmir (demo scenario)</option><option>Himalayan foothills (demo)</option></select></div>
       <div class="form-full"><button class="btn" type="submit">Calculate demo risk</button></div>
     </div></form>
@@ -188,11 +188,13 @@ body[data-theme="dark"] .footer{color:#8ca8bc}
 </section>
 
 <section id="alerts" class="page">
-  <div class="card"><div class="card-title"><h3>Warning centre</h3><span>Sample alerts</span></div><div class="alerts">
-    <div class="alert"><div class="alert-icon">⚠</div><div><b>HIGH RISK — Sample upstream zone</b><small>Illustrative alert: elevated rainfall and stream level. Verify all conditions with official sources.</small></div></div>
-    <div class="alert"><div class="alert-icon orange">⌁</div><div><b>MONITOR — Terrain and drainage</b><small>Steep terrain and saturated ground may increase runoff in a hypothetical scenario.</small></div></div>
-    <div class="alert"><div class="alert-icon green">✓</div><div><b>Preparedness reminder</b><small>Know local evacuation routes and follow official district administration and disaster-management advisories.</small></div></div>
-  </div><p class="source-note">No SMS, email, sensor, or government warning integration is connected in this prototype.</p></div>
+  <div class="card">
+    <div class="card-title"><h3>Warning centre</h3><span>Forecast-based alerts · 12 locations</span></div>
+    <div id="liveAlerts" class="alerts">
+      <div class="alert"><div class="alert-icon orange">⌁</div><div><b>Loading forecast alerts...</b><small>Connecting to the weather forecast service.</small></div></div>
+    </div>
+    <p class="source-note">These are automated rainfall-threshold screening results based on model forecasts, not official flood warnings. No sensor, SMS, email, or government warning integration is connected. Follow official district and disaster-management advisories.</p>
+  </div>
 </section>
 
 
@@ -312,14 +314,82 @@ function safeTime(value) {
 function renderForecast(hours) {
   const el=document.getElementById('forecastChart');
   if(!hours || !hours.length){el.textContent='Forecast unavailable. Refresh later.';return;}
-  el.innerHTML=hours.slice(0,6).map(item=>{
-    const t=item.time ? item.time.slice(11,16) : '--:--';
-    const p=item.precipitation_mm;
-    const prob=item.precipitation_probability_pct;
-    const width=Math.max(2,Math.min(100,Number(p||0)*12));
-    return `<div style="display:grid;grid-template-columns:55px 1fr 70px;gap:9px;align-items:center"><span>${t}</span><div style="height:8px;background:#132c40;border-radius:8px;overflow:hidden"><div style="height:8px;width:${width}%;background:#21d4f4"></div></div><span style="text-align:right">${fmt(p,' mm')}${prob===null||prob===undefined?'':` · ${prob}%`}</span></div>`;
-  }).join('');
+
+  const next24=hours.slice(0,24);
+  const total=next24.reduce((sum,item)=>sum+(Number(item.precipitation_mm)||0),0);
+  const peak=Math.max(...next24.map(item=>Number(item.precipitation_mm)||0));
+
+  el.innerHTML=`
+    <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:14px;padding:12px;background:rgba(33,212,244,.07);border-radius:10px">
+      <div><small style="color:#8fa9bd">24-hour forecast rainfall</small><div style="font-size:19px;font-weight:800">${total.toFixed(1)} mm</div></div>
+      <div><small style="color:#8fa9bd">Peak hourly rainfall</small><div style="font-size:19px;font-weight:800">${peak.toFixed(1)} mm</div></div>
+      <div><small style="color:#8fa9bd">Forecast hours</small><div style="font-size:19px;font-weight:800">${next24.length}</div></div>
+    </div>
+    <div style="display:grid;gap:9px">
+    ${next24.map(item=>{
+      const t=item.time ? item.time.slice(11,16) : '--:--';
+      const p=item.precipitation_mm;
+      const prob=item.precipitation_probability_pct;
+      const width=Math.max(0,Math.min(100,(Number(p)||0)*12));
+      return `<div style="display:grid;grid-template-columns:48px 1fr 100px;gap:9px;align-items:center;font-size:12px">
+        <span>${t}</span>
+        <div style="height:9px;background:#132c40;border-radius:8px;overflow:hidden"><div style="height:9px;width:${width}%;background:#21d4f4;border-radius:8px"></div></div>
+        <span style="text-align:right">${fmt(p,' mm')}${prob===null||prob===undefined?'':` · ${prob}%`}</span>
+      </div>`;
+    }).join('')}
+    </div>`;
 }
+
+function renderLiveAlerts(regions, updatedAt) {
+  const target = document.getElementById('liveAlerts');
+  if (!target) return;
+
+  const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[ch]);
+
+  const triggered = (regions || []).filter(r => {
+    const status = r.forecast_summary?.weather_trigger;
+    return status === 'Elevated' || status === 'Watch';
+  }).sort((a, b) =>
+    (a.forecast_summary.weather_trigger === 'Elevated' ? 0 : 1) -
+    (b.forecast_summary.weather_trigger === 'Elevated' ? 0 : 1)
+  );
+
+  const unavailable = (regions || []).filter(r =>
+    !r.forecast_summary || r.forecast_summary.weather_trigger === 'Unavailable'
+  ).length;
+
+  if (!triggered.length) {
+    target.innerHTML = `
+      <div class="alert">
+        <div class="alert-icon green">✓</div>
+        <div><b>No rainfall threshold currently triggered</b>
+        <small>No monitored location currently meets the configured Watch or Elevated rainfall thresholds. This does not guarantee flood safety.</small></div>
+      </div>`;
+  } else {
+    target.innerHTML = triggered.map(r => {
+      const f = r.forecast_summary || {};
+      const elevated = f.weather_trigger === 'Elevated';
+      const peak = (r.forecast || []).reduce((max, h) =>
+        Math.max(max, Number(h.precipitation_mm) || 0), 0);
+      return `
+        <div class="alert">
+          <div class="alert-icon ${elevated ? '' : 'orange'}">${elevated ? '⚠' : '⌁'}</div>
+          <div>
+            <b>${elevated ? 'ELEVATED RAINFALL — ' : 'RAINFALL WATCH — '}${escapeHTML(r.location)}, ${escapeHTML(r.state)}</b>
+            <small>Forecast rainfall next 24h: ${escapeHTML(f.next_24h_precipitation_mm ?? 'Unavailable')} mm · Peak hourly rainfall: ${peak.toFixed(1)} mm · Maximum precipitation probability: ${escapeHTML(f.max_precipitation_probability_pct ?? 'Unavailable')}%</small>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  const footer = document.createElement('p');
+  footer.className = 'source-note';
+  footer.textContent = `Forecast retrieved: ${safeTime(updatedAt)} · ${triggered.length} location(s) triggered a rainfall threshold · ${unavailable} location(s) unavailable.`;
+  target.appendChild(footer);
+}
+
 async function loadStateScenarios(forceRefresh=false){
   const body=document.getElementById('regionsTable');
   const notice=document.getElementById('regionsNotice');
@@ -351,6 +421,7 @@ async function loadStateScenarios(forceRefresh=false){
       </tr>`;
     }).join('');
     notice.textContent=data.data_notice;
+    renderLiveAlerts(data.regions, data.retrieved_at_utc);
     document.getElementById('weatherUpdated').textContent=safeTime(data.retrieved_at_utc);
     document.getElementById('weatherStatus').textContent=data.partial_failures && data.partial_failures.length ? 'Some locations unavailable' : 'Weather API responded';
     const first=data.regions.find(r=>r.current_conditions);
@@ -365,10 +436,39 @@ async function loadStateScenarios(forceRefresh=false){
       document.getElementById('forecastChart').textContent='Forecast unavailable. Refresh later.';
     }
     document.getElementById('waterMetric').textContent='Unavailable';
-    document.getElementById('overviewRisk').textContent='Not calculated';
-    document.getElementById('overviewPill').textContent='NOT A WARNING';
-    document.getElementById('overviewMeter').style.width='0%';
-    document.getElementById('overviewCaption').textContent='Weather feed is not a validated flood-risk prediction.';
+    const statuses = data.regions.map(r => r.forecast_summary?.weather_trigger || 'Unavailable');
+    const elevatedCount = statuses.filter(v => v === 'Elevated').length;
+    const watchCount = statuses.filter(v => v === 'Watch').length;
+    const availableCount = statuses.filter(v => v === 'Elevated' || v === 'Watch' || v === 'No rainfall trigger').length;
+
+    let overviewLabel = 'Data unavailable';
+    let overviewColor = '#8fa9bd';
+    let overviewWidth = '0%';
+
+    if (availableCount > 0) {
+      if (elevatedCount > 0) {
+        overviewLabel = 'Elevated rainfall screening';
+        overviewColor = '#ff6b78';
+        overviewWidth = '85%';
+      } else if (watchCount > 0) {
+        overviewLabel = 'Rainfall watch';
+        overviewColor = '#ffb85c';
+        overviewWidth = '55%';
+      } else {
+        overviewLabel = 'No rainfall trigger';
+        overviewColor = '#76f0cb';
+        overviewWidth = '15%';
+      }
+    }
+
+    document.getElementById('overviewRisk').textContent = overviewLabel;
+    document.getElementById('overviewRisk').style.color = overviewColor;
+    document.getElementById('overviewPill').textContent = 'SCREENING ONLY';
+    document.getElementById('overviewPill').style.color = overviewColor;
+    document.getElementById('overviewMeter').style.width = overviewWidth;
+    document.getElementById('overviewMeter').style.background = overviewColor;
+    document.getElementById('overviewCaption').textContent =
+      `${elevatedCount} Elevated · ${watchCount} Watch · ${statuses.filter(v => v === 'No rainfall trigger').length} with no rainfall trigger · ${data.regions.length - availableCount} unavailable. Highest city-level forecast screening status; not a flood probability or official warning.`;
   }catch(err){
     body.innerHTML=`<tr><td colspan="10" style="padding:18px;color:#ffb12e">Live weather could not be loaded. Check internet access and refresh. ${err.message}</td></tr>`;
     document.getElementById('weatherStatus').textContent='API unavailable';
