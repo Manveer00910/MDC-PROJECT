@@ -305,13 +305,38 @@ body[data-theme="dark"] .footer {
   color: #91a9bf !important;
 }
 
+
+/* HydraBytes official logo */
+.brand.brand-logo {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  padding:10px;
+  background:#071426;
+  border:1px solid #263d53;
+  border-radius:14px;
+  overflow:hidden;
+}
+.hydrabytes-brand-image {
+  display:block;
+  width:100%;
+  max-width:210px;
+  height:auto;
+  object-fit:contain;
+}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar">
-  <div class="brand"><div class="logo">H</div><div><strong>HydraBytes</strong><small>Flood intelligence</small></div></div>
+  <div class="brand brand-logo">
+  <img src="/hydrabytes-logo.png"
+       alt="HydraBytes Flood Intelligence"
+       class="hydrabytes-brand-image">
+</div>
   <nav class="nav">
     <button class="active" data-page="overview">▦ &nbsp; Overview</button>
     <button data-page="predict">⌁ &nbsp; Risk predictor</button>
