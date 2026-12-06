@@ -182,6 +182,129 @@ body[data-theme="dark"] .footer{color:#8ca8bc}
   color:var(--white);
 }
 
+
+/* HydraBytes — refined dark dashboard */
+body[data-theme="dark"] {
+  --bg: #081321;
+  --panel: #101f30;
+  --panel2: #14263a;
+  --cyan: #42c9df;
+  --muted: #a9bbce;
+  --line: #293e54;
+  --white: #edf4fb;
+  background: #081321 !important;
+  color: #edf4fb;
+}
+
+body[data-theme="dark"] .sidebar {
+  background: #0c1929 !important;
+  border-right: 1px solid #26394e;
+}
+
+body[data-theme="dark"] main {
+  background: #081321 !important;
+  color: #edf4fb;
+}
+
+body[data-theme="dark"] .topbar {
+  border-bottom-color: #293e54;
+}
+
+body[data-theme="dark"] .hero-card,
+body[data-theme="dark"] .card {
+  background: #101f30 !important;
+  border: 1px solid #293e54 !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.16) !important;
+}
+
+body[data-theme="dark"] .metric {
+  background: #101f30 !important;
+  border-color: #293e54 !important;
+}
+
+body[data-theme="dark"] .topbar h1,
+body[data-theme="dark"] .card-title h3,
+body[data-theme="dark"] .metric-val,
+body[data-theme="dark"] .hero-card h2 {
+  color: #edf4fb !important;
+}
+
+body[data-theme="dark"] .sub,
+body[data-theme="dark"] .source-note,
+body[data-theme="dark"] .metric-label,
+body[data-theme="dark"] .metric-foot,
+body[data-theme="dark"] .risk-caption {
+  color: #a9bbce !important;
+}
+
+/* State Data — readable table */
+body[data-theme="dark"] #regions table {
+  background: transparent !important;
+  color: #edf4fb !important;
+}
+
+body[data-theme="dark"] #regions thead th {
+  background: #172b40 !important;
+  color: #c6d8e9 !important;
+  border-bottom: 1px solid #3a526b !important;
+}
+
+body[data-theme="dark"] #regions tbody tr {
+  background: #101f30 !important;
+  border-bottom: 1px solid #293e54 !important;
+}
+
+body[data-theme="dark"] #regions tbody tr:hover {
+  background: #192e43 !important;
+}
+
+body[data-theme="dark"] #regions tbody td {
+  color: #e2edf7 !important;
+}
+
+body[data-theme="dark"] #regions tbody td div {
+  color: #a9bfd2 !important;
+}
+
+body[data-theme="dark"] #regions .source-note {
+  color: #a9bbce !important;
+}
+
+/* Explanation panel */
+body[data-theme="dark"] #regions .card > div[style*="background:#f4f9fd"] {
+  background: #172b40 !important;
+  border-color: #354c64 !important;
+  color: #d6e4f1 !important;
+}
+
+body[data-theme="dark"] #regions .card > div[style*="background:#f4f9fd"] strong {
+  color: #edf4fb !important;
+}
+
+/* Controls */
+body[data-theme="dark"] input,
+body[data-theme="dark"] select,
+body[data-theme="dark"] textarea {
+  background-color: #14263a !important;
+  border-color: #354c64 !important;
+  color: #edf4fb !important;
+}
+
+body[data-theme="dark"] .theme-toggle {
+  background: #172b40 !important;
+  border-color: #354c64 !important;
+  color: #edf4fb !important;
+}
+
+body[data-theme="dark"] .alert {
+  background: #14263a !important;
+  border-color: #354c64 !important;
+}
+
+body[data-theme="dark"] .footer {
+  color: #91a9bf !important;
+}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
 </head>
