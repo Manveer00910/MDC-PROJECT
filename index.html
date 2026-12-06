@@ -616,6 +616,34 @@ body[data-theme="light"] .metric-foot { color:#087b5b !important; }
 body[data-theme="dark"] .field label { color:#d5e2ec !important; }
 body[data-theme="light"] .field label { color:#344e65 !important; }
 
+
+/* ALERT TEXT VISIBILITY FIX */
+body[data-theme="dark"] .alert b,
+body[data-theme="dark"] .alert strong {
+    color: #F4F8FC !important;
+    opacity: 1 !important;
+}
+
+body[data-theme="dark"] .alert small,
+body[data-theme="dark"] .alert p,
+body[data-theme="dark"] .alert div:not(.alert-icon) {
+    color: #C6D6E3 !important;
+    opacity: 1 !important;
+}
+
+body[data-theme="light"] .alert b,
+body[data-theme="light"] .alert strong {
+    color: #17344E !important;
+    opacity: 1 !important;
+}
+
+body[data-theme="light"] .alert small,
+body[data-theme="light"] .alert p,
+body[data-theme="light"] .alert div:not(.alert-icon) {
+    color: #435A70 !important;
+    opacity: 1 !important;
+}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
 </head>
