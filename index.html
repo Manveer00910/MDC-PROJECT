@@ -326,16 +326,136 @@ body[data-theme="dark"] .footer {
   object-fit:contain;
 }
 
-</style>
+
+/* HYDRABYTES MODERN SIDEBAR */
+.sidebar {
+  position: sticky !important;
+  top: 0 !important;
+  height: 100vh !important;
+  min-height: 650px !important;
+  padding: 25px 17px 18px !important;
+  gap: 22px !important;
+  background: linear-gradient(180deg,#0b1b2d,#0d2236) !important;
+  border-right: 1px solid #203c52 !important;
+  box-shadow: 8px 0 28px rgba(0,0,0,.12) !important;
+}
+.sidebar:after { display:none !important; }
+
+.brand.brand-logo {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:12px !important;
+  width:100% !important;
+  padding:7px 5px 22px !important;
+  background:transparent !important;
+  border:0 !important;
+  border-bottom:1px solid #294258 !important;
+  border-radius:0 !important;
+  overflow:visible !important;
+}
+.brand-mark {
+  width:46px;
+  height:46px;
+  flex:0 0 46px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  color:#062536;
+  font-size:25px;
+  font-weight:950;
+  background:linear-gradient(145deg,#5ce4e9,#079bbd);
+  box-shadow:0 7px 20px #08b8d533;
+}
+.brand-copy strong {
+  display:block;
+  color:#f2f8fc !important;
+  font-size:18px !important;
+  font-weight:850 !important;
+  letter-spacing:-.5px !important;
+}
+.brand-copy small {
+  display:block;
+  margin-top:5px;
+  color:#8faabd !important;
+  font-size:9px !important;
+  font-weight:800 !important;
+  letter-spacing:1.5px;
+}
+.nav {
+  display:grid !important;
+  gap:7px !important;
+  margin-top:3px !important;
+}
+.nav button {
+  display:flex !important;
+  align-items:center !important;
+  min-height:47px !important;
+  padding:12px 14px !important;
+  border:1px solid transparent !important;
+  border-radius:11px !important;
+  background:transparent !important;
+  color:#a9bdce !important;
+  font-size:13px !important;
+  font-weight:650 !important;
+  text-align:left !important;
+  transition:all .18s ease !important;
+  box-shadow:none !important;
+}
+.nav button:hover {
+  color:#e4f8ff !important;
+  background:#ffffff0c !important;
+  border-color:#ffffff12 !important;
+  transform:translateX(2px);
+}
+.nav button.active {
+  color:#66e0ed !important;
+  background:linear-gradient(100deg,#123e53,#153246) !important;
+  border-color:#23647a !important;
+  box-shadow:inset 3px 0 #28c9dc !important;
+}
+.sidebar-note {
+  margin-top:auto !important;
+  padding:15px !important;
+  border-radius:13px !important;
+  background:#112a3d !important;
+  border:1px solid #29465b !important;
+  color:#a9bdce !important;
+  font-size:11px !important;
+  line-height:1.6 !important;
+  box-shadow:none !important;
+}
+.sidebar-note b {
+  color:#55d6df !important;
+  font-size:10px !important;
+  letter-spacing:1px !important;
+}
+@media(max-width:900px) {
+  .sidebar {
+    position:relative !important;
+    height:auto !important;
+    min-height:0 !important;
+    padding:14px 16px !important;
+  }
+  .brand.brand-logo {padding:3px 4px 13px !important;}
+  .nav {grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+  .nav button {justify-content:flex-start !important;}
+}
+@media(max-width:520px) {
+  .nav {grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+}
+\n</style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar">
   <div class="brand brand-logo">
-  <img src="/hydrabytes-logo.png"
-       alt="HydraBytes Flood Intelligence"
-       class="hydrabytes-brand-image">
+  <div class="brand-mark">H</div>
+  <div class="brand-copy">
+    <strong>HydraBytes</strong>
+    <small>FLOOD INTELLIGENCE</small>
+  </div>
 </div>
   <nav class="nav">
     <button class="active" data-page="overview">▦ &nbsp; Overview</button>
