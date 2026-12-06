@@ -206,8 +206,6 @@ def risk_indicators():
 
 
 
-@app.post('/api/predict')
-
 @app.get('/api/history')
 def rainfall_history():
     """Return seven completed days of archived rainfall for a monitored city."""
@@ -259,6 +257,7 @@ def rainfall_history():
             "error": f"Historical rainfall is temporarily unavailable: {exc}"
         }), 502
 
+@app.post('/api/predict')
 def predict():
     """Educational demo only. This is not a validated operational flood model."""
     data = request.get_json(silent=True) or {}

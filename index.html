@@ -612,8 +612,8 @@ body[data-theme="dark"] .footer {
     <form id="predictForm"><div class="form-grid">
       <div class="field"><label for="rain">Rainfall in last hour (mm)</label><input id="rain" type="number" min="0" max="500" value="0" required></div>
       <div class="field"><label for="water">Stream water level (m)</label><input id="water" type="number" min="0" max="20" step=".1" value="0" required></div>
-      <div class="field"><label for="slope">Terrain slope</label><select id="slope"><option value="1">Gentle</option><option value="2">Moderate</option><option value="3" selected>Steep</option></select></div>
-      <div class="field"><label for="soil">Ground saturation</label><select id="soil"><option value="1">Low</option><option value="2">Medium</option><option value="3" selected>High</option></select></div>
+      <div class="field"><label for="slope">Terrain slope</label><select id="slope"><option value="gentle">Gentle</option><option value="medium">Moderate</option><option value="steep" selected>Steep</option></select></div>
+      <div class="field"><label for="soil">Ground saturation</label><select id="soil"><option value="low">Low</option><option value="medium">Medium</option><option value="high" selected>High</option></select></div>
       <div class="field form-full"><label for="region">Example monitoring region</label><select id="region"><option>Hilly catchment (demo)</option><option>Jammu & Kashmir (demo scenario)</option><option>Himalayan foothills (demo)</option></select></div>
       <div class="form-full"><button class="btn" type="submit">Calculate demo risk</button></div>
     </div></form>
@@ -829,14 +829,18 @@ document.getElementById('predictForm').addEventListener('submit', async function
    const data = await response.json();
    if(!response.ok) throw new Error(data.error || 'Prediction request failed');
    const colors={LOW:'#38d9a9',MODERATE:'#ffb12e',HIGH:'#ff704a',CRITICAL:'#ff4d5e'};
-   const color=colors[data.risk_level] || '#21d4f4';
-   document.getElementById('resultTitle').textContent=data.risk_level+' RISK';
+   const level = String(data.risk_level || 'UNAVAILABLE').toUpperCase();
+   if (!['LOW','MODERATE','HIGH','CRITICAL'].includes(level)) {
+     throw new Error(data.error || 'The prediction API returned an unexpected response.');
+   }
+   const color=colors[level] || '#21d4f4';
+   document.getElementById('resultTitle').textContent=level+' RISK';
    document.getElementById('resultTitle').style.color=color;
-   document.getElementById('resultText').textContent=`Model output: ${data.risk_level}. Inputs — rainfall ${payload.rainfall_mm} mm/hour, stream level ${payload.water_level_m} m, slope ${payload.slope}, soil saturation ${payload.soil_saturation}. Demo model confidence: ${(data.demo_confidence*100).toFixed(0)}%.`;
+   document.getElementById('resultText').textContent=`Model output: ${level}. Inputs — rainfall ${payload.rainfall_mm} mm/hour, stream level ${payload.water_level_m} m, slope ${payload.slope}, soil saturation ${payload.soil_saturation}. Demo model confidence: ${(Number(data.demo_confidence || 0)*100).toFixed(0)}%.`;
    document.getElementById('resultAction').textContent=data.recommendation;
-   document.getElementById('overviewRisk').textContent=data.risk_level.charAt(0)+data.risk_level.slice(1).toLowerCase();
+   document.getElementById('overviewRisk').textContent=level.charAt(0)+level.slice(1).toLowerCase();
    document.getElementById('overviewRisk').style.color=color;
-   document.getElementById('overviewPill').textContent=data.risk_level;
+   document.getElementById('overviewPill').textContent=level;
    document.getElementById('overviewPill').style.color=color;
    document.getElementById('overviewMeter').style.width=data.risk_score+'%';
    document.getElementById('overviewMeter').style.background=color;
@@ -844,7 +848,7 @@ document.getElementById('predictForm').addEventListener('submit', async function
  } catch(error) {
    document.getElementById('resultTitle').textContent='Backend not connected';
    document.getElementById('resultTitle').style.color='#ffb12e';
-   document.getElementById('resultText').textContent=error.message+' Make sure Flask is running and open the site at http://127.0.0.1:5000.';
+   document.getElementById('resultText').textContent=error.message+' Make sure Flask is running and open the site at http://127.0.0.1:5001.';
    document.getElementById('resultAction').textContent='No prediction was produced.';
  }
 });
