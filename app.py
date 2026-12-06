@@ -205,7 +205,60 @@ def risk_indicators():
                     "notice": "Use official IMD/CWC and local disaster-management advisories for decisions."})
 
 
+
 @app.post('/api/predict')
+
+@app.get('/api/history')
+def rainfall_history():
+    """Return seven completed days of archived rainfall for a monitored city."""
+    location = request.args.get('location', 'Srinagar')
+    region = next(
+        (item for item in REGIONS
+         if item['location'].lower() == location.lower()),
+        None
+    )
+
+    if region is None:
+        return jsonify({"error": "Choose one of the monitored cities."}), 400
+
+    end_date = datetime.now(timezone.utc).date() - timedelta(days=1)
+    start_date = end_date - timedelta(days=6)
+
+    params = urlencode({
+        "latitude": region["latitude"],
+        "longitude": region["longitude"],
+        "start_date": start_date.isoformat(),
+        "end_date": end_date.isoformat(),
+        "daily": "precipitation_sum",
+        "timezone": "Asia/Kolkata",
+    })
+
+    url = "https://archive-api.open-meteo.com/v1/archive?" + params
+    req = Request(url, headers={
+        "User-Agent": "HydraBytes-MDC-Prototype/1.0"
+    })
+
+    try:
+        with urlopen(req, context=SSL_CONTEXT, timeout=20) as response:
+            raw = json.loads(response.read().decode("utf-8"))
+
+        daily = raw.get("daily") or {}
+
+        return jsonify({
+            "location": region["location"],
+            "state": region["state"],
+            "source": "Open-Meteo Historical Weather API",
+            "data_type": "Archived gridded weather data; not a local rain-gauge observation",
+            "dates": daily.get("time", []),
+            "precipitation_mm": daily.get("precipitation_sum", []),
+            "retrieved_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")
+        })
+
+    except Exception as exc:
+        return jsonify({
+            "error": f"Historical rainfall is temporarily unavailable: {exc}"
+        }), 502
+
 def predict():
     """Educational demo only. This is not a validated operational flood model."""
     data = request.get_json(silent=True) or {}
