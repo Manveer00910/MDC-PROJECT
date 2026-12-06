@@ -550,6 +550,72 @@ body[data-theme="dark"] .footer {
   .sidebar-note {display:none !important;}
 }
 
+
+/* GLOBAL TEXT CONTRAST FIX — readable in both themes */
+body[data-theme="dark"] { --muted:#c0d0de; --white:#f4f8fc; }
+body[data-theme="light"] { --muted:#52677d; --white:#172b43; }
+
+body[data-theme="dark"] .sub,
+body[data-theme="dark"] .small,
+body[data-theme="dark"] .source-note,
+body[data-theme="dark"] .metric-label,
+body[data-theme="dark"] .risk-caption,
+body[data-theme="dark"] .card-title span,
+body[data-theme="dark"] .chart-labels,
+body[data-theme="dark"] .alert small,
+body[data-theme="dark"] .sidebar-note,
+body[data-theme="dark"] .footer,
+body[data-theme="dark"] #about p,
+body[data-theme="dark"] #about small,
+body[data-theme="dark"] #about .metric-label,
+body[data-theme="dark"] #about .small,
+body[data-theme="dark"] #about .alert b,
+body[data-theme="dark"] #about .alert small,
+body[data-theme="dark"] #about .card-title span {
+  color:#c0d0de !important;
+  opacity:1 !important;
+}
+
+body[data-theme="dark"] #about .alert b,
+body[data-theme="dark"] #about .metric-val,
+body[data-theme="dark"] #about h3 {
+  color:#f2f7fc !important;
+}
+
+body[data-theme="light"] .sub,
+body[data-theme="light"] .small,
+body[data-theme="light"] .source-note,
+body[data-theme="light"] .metric-label,
+body[data-theme="light"] .risk-caption,
+body[data-theme="light"] .card-title span,
+body[data-theme="light"] .chart-labels,
+body[data-theme="light"] .alert small,
+body[data-theme="light"] .sidebar-note,
+body[data-theme="light"] .footer,
+body[data-theme="light"] #about p,
+body[data-theme="light"] #about small,
+body[data-theme="light"] #about .metric-label,
+body[data-theme="light"] #about .small,
+body[data-theme="light"] #about .alert b,
+body[data-theme="light"] #about .alert small,
+body[data-theme="light"] #about .card-title span {
+  color:#435a70 !important;
+  opacity:1 !important;
+}
+
+body[data-theme="light"] #about .alert b,
+body[data-theme="light"] #about .metric-val,
+body[data-theme="light"] #about h3 {
+  color:#17344e !important;
+}
+
+body[data-theme="dark"] .nav button { color:#d5e2ec !important; }
+body[data-theme="light"] .nav button { color:#405a70 !important; }
+body[data-theme="dark"] .metric-foot { color:#8cebd2 !important; }
+body[data-theme="light"] .metric-foot { color:#087b5b !important; }
+body[data-theme="dark"] .field label { color:#d5e2ec !important; }
+body[data-theme="light"] .field label { color:#344e65 !important; }
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
 </head>
