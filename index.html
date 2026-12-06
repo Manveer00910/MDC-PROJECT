@@ -132,7 +132,58 @@ body[data-theme="dark"] .theme-toggle:hover{background:#1a3a52}
 body[data-theme="dark"] .footer{color:#8ca8bc}
 @media(max-width:900px){.theme-toggle{align-self:flex-start}}
 
+#cityMap{height:420px;width:100%;border:1px solid #d5e2eb;border-radius:13px;overflow:hidden;background:#e8eef2;z-index:1}
+#cityMap .leaflet-popup-content{font-family:Inter,system-ui,sans-serif;line-height:1.55;color:#243b50}
+#cityMap .leaflet-control-attribution{font-size:9px}
+@media(max-width:520px){#cityMap{height:350px}}
+
+/* Modern Historical Rainfall Controls */
+#history label[for="historyLocation"] {
+  display:block;
+  margin:22px 0 9px;
+  color:var(--muted);
+  font-size:13px;
+  font-weight:700;
+}
+
+#history select#historyLocation {
+  appearance:none;
+  -webkit-appearance:none;
+  width:100%;
+  max-width:380px;
+  padding:15px 48px 15px 17px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background-color:var(--panel2);
+  color:var(--white);
+  font:inherit;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  outline:none;
+  transition:border-color .2s, box-shadow .2s, transform .2s;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2321d4f4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 16px center;
+}
+
+#history select#historyLocation:hover {
+  border-color:var(--cyan);
+  transform:translateY(-1px);
+}
+
+#history select#historyLocation:focus {
+  border-color:var(--cyan);
+  box-shadow:0 0 0 4px rgba(33,212,244,.13);
+}
+
+#history select#historyLocation option {
+  background:var(--panel);
+  color:var(--white);
+}
+
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
 </head>
 <body>
 <div class="app">
@@ -154,7 +205,7 @@ body[data-theme="dark"] .footer{color:#8ca8bc}
 <section id="overview" class="page active">
   <div class="hero">
     <div class="hero-card"><span class="tag">⚠ DEMONSTRATION DASHBOARD</span><h2>See the risk early.<br><span style="color:var(--cyan)">Protect communities.</span></h2><p>Combine rainfall, stream conditions and terrain indicators to demonstrate how an AI-assisted early-warning workflow could support local decision-making.</p><div class="hero-actions"><button class="btn" onclick="showPage('predict')">Run a risk assessment ↗</button><button class="btn secondary" onclick="showPage('about')">How it works</button></div></div>
-    <div class="hero-card risk-card"><div class="risk-head">AI DEMO OUTPUT <span class="risk-pill" id="overviewPill">NOT A WARNING</span></div><div><div class="risk-value" id="overviewRisk" style="font-size:26px">Not calculated</div><div class="risk-caption" id="overviewCaption">No live flood-risk warning is issued by this prototype.</div></div><div><div class="risk-meter"><span id="overviewMeter"></span></div><div class="meter-labels"><span>LOW</span><span>MODERATE</span><span>HIGH</span><span>CRITICAL</span></div></div></div>
+    <div class="hero-card risk-card"><div class="risk-head">AI DEMO OUTPUT <span class="risk-pill" id="overviewPill">NOT A WARNING</span></div><div><div class="risk-value" id="overviewRisk" style="font-size:26px">Not calculated</div><div class="risk-caption" id="overviewCaption">No live flood-risk warning is issued by this prototype.</div></div><div><div class="risk-meter"><span id="overviewMeter"></span></div><div class="meter-labels"><span>NO TRIGGER</span><span>WATCH</span><span>ELEVATED</span><span>UNAVAILABLE</span></div></div></div>
   </div>
   <div class="metrics">
     <div class="metric"><div class="metric-label">Current precipitation · model</div><div class="metric-val"><span id="rainMetric">—</span> <small style="font-size:12px;color:var(--muted)">mm</small></div><div class="metric-foot" id="rainFoot">Waiting for weather API</div></div>
@@ -163,9 +214,18 @@ body[data-theme="dark"] .footer{color:#8ca8bc}
     <div class="metric"><div class="metric-label">Last API refresh</div><div class="metric-val" style="font-size:16px" id="weatherUpdated">Loading…</div><div class="metric-foot" id="weatherStatus">Fetching weather data</div></div>
   </div>
   <div class="layout">
-    <div class="card"><div class="card-title"><h3>Terrain risk overview</h3><span>Illustrative GIS-style view</span></div>
-      <div class="map"><div class="river"></div><div class="road"></div><button class="pin p1" title="High-risk zone"></button><button class="pin p2" title="Moderate-risk zone"></button><button class="pin p3" title="Lower-risk zone"></button><span class="map-label ml1">Zone A · High</span><span class="map-label ml2">Zone B · Moderate</span><span class="map-label ml3">Zone C · Low</span><div class="map-legend"><span><i class="legend-dot" style="background:#ff4d5e"></i>High</span><span><i class="legend-dot" style="background:#ffb12e"></i>Moderate</span><span><i class="legend-dot" style="background:#32d5ad"></i>Low</span></div></div>
-      <p class="source-note">This stylized map is a UI placeholder. It is not a geographic map and does not represent actual flood boundaries.</p>
+    <div class="card"><div class="card-title"><h3>Live monitoring locations</h3><span>India · Interactive map</span></div>
+      <div id="mapSummary" style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:13px;font-size:12px">
+        <span style="padding:7px 10px;background:#eef3f8;border-radius:8px">Loading 12 city statuses...</span>
+      </div>
+      <div id="cityMap" role="application" aria-label="Interactive map showing the 12 monitored Indian cities"></div>
+      <div class="map-legend" style="position:static;margin-top:12px;background:#f5f8fb;color:#36536a;border:1px solid #dce7ee">
+        <span><i class="legend-dot" style="background:#e34b5b"></i>Elevated</span>
+        <span><i class="legend-dot" style="background:#e69a22"></i>Watch</span>
+        <span><i class="legend-dot" style="background:#159b75"></i>No rainfall trigger</span>
+        <span><i class="legend-dot" style="background:#8996a5"></i>Unavailable</span>
+      </div>
+      <p class="source-note">Markers show representative city coordinates and model-derived rainfall screening. They do not represent flood boundaries or measured river conditions. Map tiles © OpenStreetMap contributors.</p>
     </div>
     <div class="card"><div class="card-title"><h3>Hourly precipitation forecast</h3><span id="rainChartLabel">Forecast · mm</span></div>
       <div id="forecastChart" class="small" style="min-height:190px;display:grid;align-content:center;gap:10px">Hourly forecast will appear after the weather API responds.</div><p class="source-note" id="forecastSource">Forecast values are model output, not observed rainfall. Source: Open-Meteo.</p>
@@ -240,43 +300,6 @@ body[data-theme="dark"] .footer{color:#8ca8bc}
     </p>
   </div>
 </section>
-
-<div class="card-title">
-  <div>
-    <h3>Warning centre</h3>
-    <span>Live browser notifications</span>
-  </div>
-
-<button id="enableNotifications"
-        onclick="enableHydraNotifications()"
-        type="button"
-        style="
-          font-family:inherit;
-          font-size:12px;
-          font-weight:800;
-          letter-spacing:0.3px;
-          color:#ffffff;
-          background:linear-gradient(135deg,#16b8c9,#087da5);
-          border:0;
-          border-radius:10px;
-          padding:11px 17px;
-          cursor:pointer;
-          box-shadow:0 5px 14px rgba(8,125,165,0.22);
-          transition:all 0.2s ease;
-        ">
-  Enable notifications
-</button>
-
-</div>
-<p id="notificationStatus" class="source-note">
-  Notifications are disabled until you give browser permission.
-</p>
-    <div class="alert"><div class="alert-icon">⚠</div><div><b>HIGH RISK — Sample upstream zone</b><small>Illustrative alert: elevated rainfall and stream level. Verify all conditions with official sources.</small></div></div>
-    <div class="alert"><div class="alert-icon orange">⌁</div><div><b>MONITOR — Terrain and drainage</b><small>Steep terrain and saturated ground may increase runoff in a hypothetical scenario.</small></div></div>
-    <div class="alert"><div class="alert-icon green">✓</div><div><b>Preparedness reminder</b><small>Know local evacuation routes and follow official district administration and disaster-management advisories.</small></div></div>
-  </div><p class="source-note">No SMS, email, sensor, or government warning integration is connected in this prototype.</p></div>
-</section>
-
 
 <section id="regions" class="page">
   <div class="card">
@@ -377,6 +400,7 @@ body[data-theme="dark"] .footer{color:#8ca8bc}
 <div class="footer">HYDRABYTES • MDC AI PROJECT PROTOTYPE • DEMONSTRATION DATA ONLY</div>
 </main>
 </div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 // Light/dark theme toggle. The preference is saved in this browser.
 const themeToggle=document.getElementById('themeToggle');
@@ -671,6 +695,95 @@ async function loadRainfallHistory(){
   }
 }
 
+let hydraMap = null;
+let hydraMarkers = null;
+
+function renderMapSummary(regions) {
+  const el = document.getElementById('mapSummary');
+  if (!el) return;
+  const statuses = (regions || []).map(r => r.forecast_summary?.weather_trigger || 'Unavailable');
+  const elevated = statuses.filter(v => v === 'Elevated').length;
+  const watch = statuses.filter(v => v === 'Watch').length;
+  const noTrigger = statuses.filter(v => v === 'No rainfall trigger').length;
+  const unavailable = statuses.filter(v => v === 'Unavailable').length;
+  el.innerHTML = `
+    <span style="padding:7px 10px;background:#eef3f8;border-radius:8px;font-weight:750">Monitored: ${statuses.length}</span>
+    <span style="padding:7px 10px;background:#fff0f1;color:#c93449;border-radius:8px">Elevated: ${elevated}</span>
+    <span style="padding:7px 10px;background:#fff7e8;color:#a66a10;border-radius:8px">Watch: ${watch}</span>
+    <span style="padding:7px 10px;background:#e8f7f1;color:#087f5b;border-radius:8px">No trigger: ${noTrigger}</span>
+    <span style="padding:7px 10px;background:#eef2f6;color:#718096;border-radius:8px">Unavailable: ${unavailable}</span>`;
+}
+
+function renderCityMap(regions) {
+  const container = document.getElementById('cityMap');
+  if (!container) return;
+
+  if (!window.L) {
+    container.textContent = 'Map library could not load. Check your internet connection and refresh.';
+    return;
+  }
+
+  if (!hydraMap) {
+    hydraMap = L.map('cityMap', { scrollWheelZoom: false }).setView([22.5, 82.5], 5.2);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+    }).addTo(hydraMap);
+
+    hydraMarkers = L.featureGroup().addTo(hydraMap);
+  }
+
+  hydraMarkers.clearLayers();
+
+  const escapeMapText = value => String(value ?? 'Unavailable').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[ch]);
+
+  const colors = {
+    'Elevated': '#e34b5b',
+    'Watch': '#e69a22',
+    'No rainfall trigger': '#159b75',
+    'Unavailable': '#8996a5'
+  };
+
+  (regions || []).forEach(r => {
+    if (!Number.isFinite(Number(r.latitude)) || !Number.isFinite(Number(r.longitude))) return;
+
+    const f = r.forecast_summary || {};
+    const status = colors[f.weather_trigger] ? f.weather_trigger : 'Unavailable';
+    const color = colors[status];
+
+    const marker = L.circleMarker([Number(r.latitude), Number(r.longitude)], {
+      radius: 9,
+      color: '#ffffff',
+      weight: 2,
+      fillColor: color,
+      fillOpacity: 0.95
+    });
+
+    const popup = `
+      <div style="min-width:190px">
+        <strong>${escapeMapText(r.location)}, ${escapeMapText(r.state)}</strong>
+        <div style="margin-top:7px"><b>Screening:</b> <span style="color:${color};font-weight:800">${escapeMapText(status)}</span></div>
+        <div><b>Forecast rainfall / 24h:</b> ${escapeMapText(f.next_24h_precipitation_mm)} mm</div>
+        <div><b>Peak hourly rainfall:</b> ${escapeMapText(f.max_hourly_precipitation_mm)} mm</div>
+        <div><b>Max rain probability:</b> ${escapeMapText(f.max_precipitation_probability_pct)}%</div>
+        <small style="display:block;margin-top:7px;color:#64748b">Model forecast screening only — not an official flood warning.</small>
+      </div>`;
+
+    marker.bindPopup(popup);
+    marker.bindTooltip(`${r.location}: ${status}`);
+    marker.addTo(hydraMarkers);
+  });
+
+  if (hydraMarkers.getLayers().length) {
+    hydraMap.fitBounds(hydraMarkers.getBounds(), { padding: [25, 25], maxZoom: 6 });
+    setTimeout(() => hydraMap.invalidateSize(), 100);
+  }
+}
+
+
 async function loadStateScenarios(forceRefresh=false){
   const body=document.getElementById('regionsTable');
   const notice=document.getElementById('regionsNotice');
@@ -703,6 +816,8 @@ async function loadStateScenarios(forceRefresh=false){
       </tr>`;
     }).join('');
     notice.textContent=data.data_notice;
+    renderMapSummary(data.regions);
+    renderCityMap(data.regions);
     document.getElementById('weatherUpdated').textContent=safeTime(data.retrieved_at_utc);
     document.getElementById('weatherStatus').textContent=data.partial_failures && data.partial_failures.length ? 'Some locations unavailable' : 'Weather API responded';
     const first=data.regions.find(r=>r.current_conditions);
@@ -717,10 +832,45 @@ async function loadStateScenarios(forceRefresh=false){
       document.getElementById('forecastChart').textContent='Forecast unavailable. Refresh later.';
     }
     document.getElementById('waterMetric').textContent='Unavailable';
-    document.getElementById('overviewRisk').textContent='Not calculated';
-    document.getElementById('overviewPill').textContent='NOT A WARNING';
-    document.getElementById('overviewMeter').style.width='0%';
-    document.getElementById('overviewCaption').textContent='Weather feed is not a validated flood-risk prediction.';
+    const statuses = data.regions.map(r =>
+      r.forecast_summary?.weather_trigger || 'Unavailable'
+    );
+
+    const counts = {
+      Elevated: statuses.filter(v => v === 'Elevated').length,
+      Watch: statuses.filter(v => v === 'Watch').length,
+      'No rainfall trigger': statuses.filter(v => v === 'No rainfall trigger').length,
+      Unavailable: statuses.filter(v => v === 'Unavailable').length
+    };
+
+    const screening = ['Elevated', 'Watch', 'No rainfall trigger', 'Unavailable']
+      .find(v => counts[v] > 0) || 'Unavailable';
+
+    const colors = {
+      Elevated: '#e34b5b',
+      Watch: '#e69a22',
+      'No rainfall trigger': '#159b75',
+      Unavailable: '#8996a5'
+    };
+
+    const widths = {
+      Elevated: '100%',
+      Watch: '66%',
+      'No rainfall trigger': '33%',
+      Unavailable: '0%'
+    };
+
+    document.getElementById('overviewRisk').textContent = screening;
+    document.getElementById('overviewRisk').style.color = colors[screening];
+    document.getElementById('overviewPill').textContent = 'LIVE SCREENING · NOT WARNING';
+    document.getElementById('overviewPill').style.color = colors[screening];
+    document.getElementById('overviewMeter').style.width = widths[screening];
+    document.getElementById('overviewMeter').style.background = colors[screening];
+
+    document.getElementById('overviewCaption').textContent =
+      `${counts.Elevated} elevated · ${counts.Watch} watch · ` +
+      `${counts['No rainfall trigger']} no trigger · ${counts.Unavailable} unavailable ` +
+      `across ${statuses.length} locations. Weather-only screening, not a validated flood prediction.`;
   }catch(err){
     body.innerHTML=`<tr><td colspan="10" style="padding:18px;color:#ffb12e">Live weather could not be loaded. Check internet access and refresh. ${err.message}</td></tr>`;
     document.getElementById('weatherStatus').textContent='API unavailable';
