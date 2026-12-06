@@ -108,6 +108,30 @@ main{max-width:1600px;padding:38px 42px;margin:0 auto}.topbar{margin-bottom:30px
  .nav button{justify-content:flex-start!important;padding:9px 11px!important}
 }
 
+
+/* Theme switcher */
+.theme-toggle{display:inline-flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid #cbd7e4;border-radius:999px;background:#fff;color:#18324b;font-size:12px;font-weight:750;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.theme-toggle:hover{box-shadow:0 4px 14px #18324b18}
+.theme-toggle .theme-icon{font-size:15px;line-height:1}
+body[data-theme="dark"]{--bg:#071321;--panel:#0d2032;--panel2:#10283d;--cyan:#42d5ed;--muted:#9bb2c5;--line:#24445b;--white:#eaf5fc;background:radial-gradient(ellipse at 70% 0%,#173a55 0,transparent 38%),var(--bg);color:var(--white)}
+body[data-theme="dark"] .sidebar{background:linear-gradient(165deg,#102b48 0%,#091a2d 70%,#102e47 100%)}
+body[data-theme="dark"] main{color:var(--white)}
+body[data-theme="dark"] .topbar{border-bottom-color:#24445b}
+body[data-theme="dark"] .topbar h1,body[data-theme="dark"] .card-title h3,body[data-theme="dark"] .metric-val{color:#edf8ff}
+body[data-theme="dark"] .sub,body[data-theme="dark"] .metric-label,body[data-theme="dark"] .risk-caption,body[data-theme="dark"] .source-note{color:#9bb2c5}
+body[data-theme="dark"] .hero-card,body[data-theme="dark"] .card{background:linear-gradient(145deg,#10283d,#0b1b2c);border-color:#24445b;box-shadow:0 10px 30px #0003}
+body[data-theme="dark"] .metric{background:#0c2032;border-color:#24445b}
+body[data-theme="dark"] .field label{color:#c3d5e2}
+body[data-theme="dark"] .field input,body[data-theme="dark"] .field select{background:#071827;border-color:#31536b;color:#edf8ff}
+body[data-theme="dark"] .btn.secondary{background:#16334a;border-color:#31566e;color:#e0f7ff}
+body[data-theme="dark"] .prediction-result{background:#081a29;border-color:#24445b}
+body[data-theme="dark"] .alert{background:#102437;border-color:#29475d}
+body[data-theme="dark"] .map-label,body[data-theme="dark"] .map-legend{background:#071827eF;color:#eaf5fc}
+body[data-theme="dark"] .theme-toggle{background:#122b40;border-color:#36566e;color:#eaf5fc}
+body[data-theme="dark"] .theme-toggle:hover{background:#1a3a52}
+body[data-theme="dark"] .footer{color:#8ca8bc}
+@media(max-width:900px){.theme-toggle{align-self:flex-start}}
+
 </style>
 </head>
 <body>
@@ -124,7 +148,7 @@ main{max-width:1600px;padding:38px 42px;margin:0 auto}.topbar{margin-bottom:30px
   <div class="sidebar-note"><b>LIVE WEATHER FEED</b><br>Weather conditions and forecasts are retrieved from Open-Meteo. They are model-derived, not direct station observations. River gauge levels remain unavailable unless verified official data is connected.</div>
 </aside>
 <main>
-<header class="topbar"><div><div class="eyebrow">DISASTER MANAGEMENT • MDC AI PROJECT</div><h1>Flash Flood Early Warning</h1><p class="sub">Terrain-aware monitoring for vulnerable hilly regions.</p></div><div class="status"><span class="dot"></span> Python API demo</div></header>
+<header class="topbar"><div><div class="eyebrow">DISASTER MANAGEMENT • MDC AI PROJECT</div><h1>Flash Flood Early Warning</h1><p class="sub">Terrain-aware monitoring for vulnerable hilly regions.</p></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-icon" id="themeIcon">☾</span><span id="themeLabel">Dark mode</span></button><div class="status"><span class="dot"></span> Python API demo</div></div></header>
 
 <section id="overview" class="page active">
   <div class="hero">
@@ -215,6 +239,25 @@ main{max-width:1600px;padding:38px 42px;margin:0 auto}.topbar{margin-bottom:30px
 </main>
 </div>
 <script>
+// Light/dark theme toggle. The preference is saved in this browser.
+const themeToggle=document.getElementById('themeToggle');
+function applyTheme(theme){
+  const dark=theme==='dark';
+  document.body.dataset.theme=dark?'dark':'light';
+  themeToggle.setAttribute('aria-pressed',String(dark));
+  themeToggle.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
+  document.getElementById('themeIcon').textContent=dark?'☀':'☾';
+  document.getElementById('themeLabel').textContent=dark?'Light mode':'Dark mode';
+}
+let savedTheme='light';
+try{savedTheme=localStorage.getItem('hydrabytes-theme')||'light';}catch(e){}
+applyTheme(savedTheme);
+themeToggle.addEventListener('click',()=>{
+  const next=document.body.dataset.theme==='dark'?'light':'dark';
+  applyTheme(next);
+  try{localStorage.setItem('hydrabytes-theme',next);}catch(e){}
+});
+
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 document.getElementById('predictForm').addEventListener('submit', async function(e){
