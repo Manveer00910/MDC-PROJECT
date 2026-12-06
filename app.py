@@ -27,6 +27,12 @@ REGIONS = [
     {"state": "Sikkim", "location": "Gangtok", "latitude": 27.3389, "longitude": 88.6065},
     {"state": "Arunachal Pradesh", "location": "Itanagar", "latitude": 27.0844, "longitude": 93.6053},
     {"state": "Assam", "location": "Guwahati", "latitude": 26.1445, "longitude": 91.7362},
+    {"state": "Bihar", "location": "Patna", "latitude": 25.5941, "longitude": 85.1376},
+    {"state": "West Bengal", "location": "Kolkata", "latitude": 22.5726, "longitude": 88.3639},
+    {"state": "Maharashtra", "location": "Mumbai", "latitude": 19.0760, "longitude": 72.8777},
+    {"state": "Tamil Nadu", "location": "Chennai", "latitude": 13.0827, "longitude": 80.2707},
+    {"state": "Gujarat", "location": "Ahmedabad", "latitude": 23.0225, "longitude": 72.5714},
+    {"state": "Karnataka", "location": "Bengaluru", "latitude": 12.9716, "longitude": 77.5946},
 ]
 
 CACHE_TTL_SECONDS = 60
